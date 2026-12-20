@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { buildBouquet, buildCellophane, buildSparkles, buildStars, LETTER } from './bouquet.js';
-import { createStarText } from './intro.js';
+import { buildBouquet, buildCellophane, buildSparkles, buildStars, LETTER } from './bouquet.js?v=8';
+import { createStarText } from './intro.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const sceneEl = $('scene'), introEl = $('intro'), glowEl = $('glow'), modal = $('modal');
