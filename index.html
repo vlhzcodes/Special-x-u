@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Happy Birthday Jaki</title>
+<meta name="claude:search" content="Una tarjeta de cumpleaños animada para el teléfono: un ramo 3D de girasoles, peonías, rosas, hortensias y más, pintado con miles de puntos de luz sobre un cielo estrellado, con dos gatitos de peluche. Empieza con un saludo escrito con estrellas; luego se gira el ramo con el dedo y se abre la carta sellada con lacre que está entre las flores.">
+<link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+  <canvas id="scene" aria-label="Ramo de flores"></canvas>
+  <div id="glow"></div>
+  <canvas id="intro" aria-hidden="true"></canvas>
+  <h1 class="sr-only">Happy Birthday Jaki</h1>
+
+  <!-- Carta abierta -->
+  <div id="modal" aria-hidden="true">
+    <div class="stage">
+      <div class="envelope big" id="big">
+        <span class="e-back"></span>
+        <div class="paper-peek"></div>
+        <span class="e-left"></span><span class="e-right"></span><span class="e-bottom"></span>
+        <span class="e-top"></span><span class="seal"><i>J</i></span>
+      </div>
+      <article class="letter" id="letter" role="dialog" aria-label="Carta">
+        <!-- ✍️ ESCRIBE AQUÍ EL TEXTO DE LA CARTA -->
+        <div id="letter-text">
+          <p class="greet">Holiii, mi cosita bonitaa. 🩷</p>
+          <p>¡FELIZ CUMPLEAÑOOOS AA TIII! Aaah, crecen tan rápido 🥹 ¿Qué se siente cumplir 12 años otra vez? JAJAJAJA.</p>
+          <p>Bueno, creo que esta va larga, hay mucho que te quiero decir y quiero aprovecharlo, ya que no suelo escribirte jajaja.</p>
+          <p>Y es que, waaaa, no puedo creer que ya haya pasado un año jajaja. Va muy rápido, aún me parece increíble que haya tenido la oportunidad de coincidir contigo, de conocerte y de descubrir poco a poco todas esas pequeñas y grandes cosas que te hacen ser quien eres.</p>
+          <p>Eres una persona increíble, agradable, bonita, divertida, carismática, curiosa, inteligente, ocurrente y toooda esa lista larguísima de características que sabemos que tienes jajajaja, pero ¿sabés? Podría continuar, porque también están todas esas pequeñas cosas de ti que voy descubriendo al escucharte hablar, al conocer tus gustos, tus ideas, tus ocurrencias y la manera en la que ves el mundo. Y es que, cada nuevo detalle que conozco, solo me hace quererte más, me da la emoción de aprender cada vez más y waaaa, se siente bonito, siempre me recuerdas y me das aún más razones del porqué me gustas.</p>
+          <p>Y vaya, hay tantas cosas bonitas en ti, realmente espero poder tener la oportunidad de conocer todas y cada una de ellas, conocer y aprender cada vez más de ti.</p>
+          <p>Recuerda que cualquier cosa, no importa qué tan difíciles se pongan las cosas, cuántas veces dudes de ti misma o qué tan complicado resulte algún momento, aquí voy a estar para ti, eres alguien muy especial, no permitas que nadie te haga pensar lo contrario. Eres una persona valiosa, tienes muchísimo que ofrecer y mereces cosas bonitas, oportunidades, respeto, cariño y todo aquello por lo que trabajes y te esfuerces.</p>
+          <p>Porque, realmente lo vales. Nada es lo suficientemente complicado si se trata de ti. (Sí, incluso ese video con tu canción de feliz cumpleaños... complicado, pero no imposible! No lo pude tener a tiempo [fue más difícil de lo que pensé], pero prometo que pronto lo tienes, no dejo de practicar para ti).</p>
+          <p>Mientras escribía, estaba pensando, ¿recuerdas aquella vez que fui a la playa? Esa vez te extrañé mucho, bueno, fueron muchas cosas jajaja, me sentía muy chipi, pensar que no podría llamarte y escucharte durante esos días, no me gustaba esa idea. Sentí tan bonito cuando te escuché por la noche, casi lloré, sabía que te extrañaba, pero no sabía cuánto. Desde que llegué tenía tantas ganas de mostrarte todo, quería que conocieras. Cuando escribí tu nombre en la arena, waaa, fue tan lindo verlo, fue como notar de nuevo lo especial e importante que eres para mí. Fue como, entre tanta arena, el mar y todo lo que tenía alrededor, ahí estaba yo, escribiendo tu nombre y pensando en ti, pudo ser una de las vistas más lindas del mundo, y yo, solo quería verte a ti. Me habría encantado que estuvieras conmigo, poder compartirte aquel paisaje y tenerte cerquita para disfrutar juntas de ese momento.</p>
+          <p>Me gusta pensar que algún día podremos visitar lugares nuevos, caminar, tomar fotografías y llenar recuerdos de momentos que ahora solamente podemos imaginar. Acompañarte en los días diarios, las festividades, un próximo cumpleaños, pasar Navidad a tu lado y, quizá, en alguna otra ocasión, volver a escribir tu nombre en la arena, pero esta vez contigo a mi lado. Sería lindo.</p>
+          <p>Hay muchas cosas que me gustaría desear para ti. Que siempre encuentres motivos para emocionarte cada día, que puedas cumplir esos proyectos que te propones y disfrutes de ellos, aunque sí sean momentáneos, que conozcas lugares y personas maravillosas, que te enseñen cosas nuevas y te llenen de buenas energías, que tengas esas oportunidades que esperas para hacer todo aquello que te hace feliz, tener esas aventuras que dijiste que querías tener. No sientas que el tiempo se te va, que es verdad que avanza rápido, pero recuerda disfrutar cada día y, si tienes la oportunidad, úsala, ¡yo te echo porras! Te acompaño, te apoyo y estoy contigo para todo. ¡Ojalá la vida te sorprenda bonito, que encuentres tranquilidad cuando la necesites y que tengas la oportunidad de convertir en realidad tantas cosas que hoy tienes en mente. Te mereces eso y mucho más!</p>
+          <p>Me hace mucha ilusión pensar que todavía tenemos tantas cosas por compartir. Conversaciones, risas, lugares, fotografías, aventuras, tardes tranquilas, planes improvisados y un montón de cosas divertidas que seguramente terminaremos recordando durante mucho tiempo. Me gustaría estar presente en muchos de esos momentos y tener la oportunidad de celebrarte no solamente hoy, sino en todos esos días ordinarios que también merecen ser bonitos.</p>
+          <p>Y bueno, mi cosita bonita, espero que tu día sea uno muy especial, ya lo es, pero ojalá lo disfrutes con todo eso que te gusta y tienes planeado que sea. Que te diviertas y que tengas un cumpleaños de esos que se quedan guardados entre los recuerdos bonitos.</p>
+          <p>¡No olvides pedir tu deseo! Y yo, te deseo un muy feliz cumpleaños, Jaki 🩷.</p>
+          <p>Me alegra muchísimo haber coincidido con una personita tan linda y especial, que seas tú y que nuestros caminos se hayan encontrado.</p>
+          <p>Te quiero, muito. Te quiero mucho muchísimo. No lo olvides.</p>
+          <p class="sign">Te quiero 🩷</p>
+          <p class="initial">V.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+  <script type="module" src="js/main.js?v=8"></script>
+</body>
+</html>
