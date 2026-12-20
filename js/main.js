@@ -3,7 +3,7 @@ import { buildBouquet, buildCellophane, buildSparkles, buildStars, LETTER } from
 import { createStarText } from './intro.js';
 
 const $ = (id) => document.getElementById(id);
-const sceneEl = $('scene'), introEl = $('intro'), glowEl = $('glow'), hint = $('hint'), modal = $('modal');
+const sceneEl = $('scene'), introEl = $('intro'), glowEl = $('glow'), modal = $('modal');
 
 // ---------- Three.js ----------
 const renderer = new THREE.WebGLRenderer({ canvas: sceneEl, antialias: false, powerPreference: 'high-performance' });
@@ -192,7 +192,6 @@ sceneEl.addEventListener('pointermove', (e) => {
   const now = performance.now(), dt = Math.max(8, now - lastMove);
   cam.vYaw = (-dx * k) / dt * 16; cam.vPitch = (dy * k) / dt * 16;
   lastMove = now; lastInteract = now;
-  if (!interacted && Math.hypot(e.clientX - downX, e.clientY - downY) > 30) { interacted = true; setTimeout(() => hint.classList.remove('on'), 2500); }
 });
 sceneEl.addEventListener('pointerup', (e) => {
   if (!dragging) return;
@@ -212,13 +211,12 @@ function openLetter() {
   timers.forEach(clearTimeout); timers = [];
   openedAt = performance.now();
   modal.className = 'show'; modal.setAttribute('aria-hidden', 'false');
-  hint.classList.remove('on');
   later(750, () => modal.classList.add('opened'));
   later(1500, () => modal.classList.add('rise'));
   later(2400, () => { modal.classList.add('read'); startReveal(); });
 }
 // El texto aparece párrafo por párrafo conforme se baja en la carta
-const letterEl = $('letter'), moreEl = letterEl.querySelector('.more');
+const letterEl = $('letter');
 const paras = [...letterEl.querySelectorAll('#letter-text p')];
 let revealer = null;
 function startReveal() {
@@ -228,19 +226,22 @@ function startReveal() {
       e.target.classList.add('seen');
       revealer.unobserve(e.target);
     });
-  }, { root: letterEl, rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
+  }, { root: letterEl, rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
   paras.forEach((p) => revealer.observe(p));
-  updateMore();
+  revealEnd();
 }
+// al llegar al final de la carta se muestra lo que quede (la firma queda pegada al borde de abajo)
+function revealEnd() {
+  if (!revealer || letterEl.scrollTop + letterEl.clientHeight < letterEl.scrollHeight - 30) return;
+  paras.filter((p) => !p.classList.contains('seen')).slice(-3).forEach((p, i) => {
+    p.style.transitionDelay = `${i * 0.25}s`; p.classList.add('seen'); revealer.unobserve(p);
+  });
+}
+letterEl.addEventListener('scroll', revealEnd, { passive: true });
 function stopReveal() {
   revealer?.disconnect(); revealer = null;
   paras.forEach((p) => { p.classList.remove('seen'); p.style.transitionDelay = ''; });
-  moreEl.classList.remove('gone');
 }
-function updateMore() {
-  moreEl.classList.toggle('gone', letterEl.scrollTop + letterEl.clientHeight >= letterEl.scrollHeight - 40);
-}
-letterEl.addEventListener('scroll', updateMore, { passive: true });
 
 function closeLetter() {
   timers.forEach(clearTimeout); timers = [];
@@ -271,8 +272,6 @@ async function begin() {
   }, 7600);
   setTimeout(() => {
     ready = true; haloOn = true;
-    hint.classList.add('on');
-    setTimeout(() => !interacted && hint.classList.remove('on'), 8000);
   }, 9400);
 }
 
