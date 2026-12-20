@@ -7,9 +7,10 @@ const rr = (a, b) => a + (b - a) * rand();
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 const TAU = Math.PI * 2;
 
-let P, C, S, R;
-function reset() { P = []; C = []; S = []; R = []; }
+let P, C, S, R, keep = 1;   // keep < 1 aligera las flores (menos puntos, píxeles más grandes)
+function reset() { P = []; C = []; S = []; R = []; keep = 1; }
 function add(x, y, z, col, size = 1, jitter = 0.07) {
+  if (keep < 1 && rand() > keep) return;
   P.push(x, y, z);
   const j = 1 + rr(-jitter, jitter);
   C.push(Math.min(1, col[0] * j), Math.min(1, col[1] * j), Math.min(1, col[2] * j));
@@ -139,6 +140,10 @@ function hydrangea(pos, dir, sc) {
   const f = frame(pos, dir);
   const tones = [[0.5, 0.65, 1], [0.62, 0.62, 0.98], [0.74, 0.84, 1], [0.45, 0.58, 0.95], [0.82, 0.78, 1]];
   const florets = Math.round(95 * sc * sc);
+  for (let i = 0; i < 900 * sc * sc; i++) {          // relleno interior, para que no se vea hueca
+    const az = rand() * TAU, th = Math.acos(1 - rand() * 1.2), R0 = sc * 0.29;
+    f.add(Math.sin(th) * Math.cos(az) * R0, Math.cos(th) * R0 * 0.8, Math.sin(th) * Math.sin(az) * R0, mul(pick(tones), 0.55), 1);
+  }
   for (let k = 0; k < florets; k++) {
     const az = rand() * TAU, th = Math.acos(1 - rand() * 1.2);
     const R0 = sc * 0.32 * rr(0.92, 1.02);
@@ -391,8 +396,8 @@ const CATS = { pos: [1.1, 0.72, 1.12], forward: [0.6, 0, 1], sc: 1.25 };
 
 function blocked(p, extra = 0, ex = extra) {
   const L = LETTER.pos, Cp = CATS.pos;
-  const nearLetter = Math.abs(p[0] - L[0]) < 0.55 + ex && p[1] > L[1] - 0.17 - extra && p[2] > 0.1;
-  const nearCats = Math.hypot(p[0] - Cp[0], p[1] - (Cp[1] + 0.35), p[2] - Cp[2]) < 0.62;
+  const nearLetter = Math.abs(p[0] - L[0]) < 0.55 + ex && p[1] > L[1] - 0.17 - extra && p[2] > 0.72;
+  const nearCats = Math.hypot(p[0] - Cp[0], p[1] - (Cp[1] + 0.35), p[2] - Cp[2]) < 0.5;
   return nearLetter || nearCats;
 }
 
@@ -400,16 +405,27 @@ export function buildBouquet() {
   reset();
   wrapping();
   const flowerStart = P.length / 3;
+  keep = 0.62;
+
+  // base tupida bajo las flores: follaje oscuro con florecitas, para que nunca se vea un hueco
+  const UNDER = [[0.08, 0.26, 0.12], [0.12, 0.34, 0.15], [0.05, 0.18, 0.09], [0.2, 0.4, 0.18]];
+  const SPECK = [[1, 0.98, 0.98], [1, 0.6, 0.75], [0.6, 0.45, 0.95], [1, 0.85, 0.3], [0.6, 0.7, 1]];
+  for (let i = 0; i < 42000; i++) {
+    const az = rand() * TAU, polar = Math.acos(1 - rand() * 1.12);
+    const r = DOME_R - rr(0.08, 0.3);
+    const pos = [Math.sin(polar) * Math.sin(az) * r, DOME_C[1] + Math.cos(polar) * r * 0.82, Math.sin(polar) * Math.cos(az) * r];
+    add(pos[0], pos[1], pos[2], rand() < 0.14 ? pick(SPECK) : pick(UNDER), 1, 0.15);
+  }
 
   const RED = [0.82, 0.04, 0.14], WHITE_R = [1, 0.95, 0.88], PEONY = [1, 0.52, 0.7], PEONY2 = [0.98, 0.62, 0.76];
   const CARN = [1, 0.5, 0.32], ALST = [1, 0.45, 0.62], ALST2 = [1, 0.55, 0.45];
   const types = ['peony', 'red', 'hyd', 'alst', 'sun', 'white', 'carn', 'peony', 'alst', 'red', 'hyd', 'white', 'carn', 'peony', 'alst', 'red'];
 
-  const N = 34;
+  const N = 58;
   let ti = 0;
   for (let i = 0; i < N; i++) {
     const k = i + 0.5;
-    const polar = Math.acos(1 - (k / N) * 0.95);
+    const polar = Math.acos(1 - (k / N) * 1.0);
     const az = k * 2.39996;
     const d = [Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)];
     const rad = DOME_R + rr(-0.05, 0.06);
@@ -417,13 +433,13 @@ export function buildBouquet() {
     if (blocked(pos, 0.28, 0.02)) continue;
     const dir = norm([d[0], d[1] + 0.3, d[2]]);
     const t = types[ti++ % types.length];
-    if (t === 'sun') sunflower(pos, dir, rr(1.25, 1.35));
-    else if (t === 'peony') peony(pos, dir, rr(1.25, 1.4), rand() < 0.5 ? PEONY : PEONY2);
-    else if (t === 'red') rose(pos, dir, rr(1.25, 1.4), RED);
-    else if (t === 'white') rose(pos, dir, rr(1.25, 1.4), WHITE_R);
-    else if (t === 'carn') carnation(pos, dir, rr(1.2, 1.35), CARN);
-    else if (t === 'hyd') hydrangea(pos, dir, rr(1.3, 1.45));
-    else alstroemeria(pos, dir, rr(1.15, 1.3), rand() < 0.6 ? ALST : ALST2);
+    if (t === 'sun') sunflower(pos, dir, rr(1.1, 1.2));
+    else if (t === 'peony') peony(pos, dir, rr(1.1, 1.25), rand() < 0.5 ? PEONY : PEONY2);
+    else if (t === 'red') rose(pos, dir, rr(1.1, 1.25), RED);
+    else if (t === 'white') rose(pos, dir, rr(1.1, 1.25), WHITE_R);
+    else if (t === 'carn') carnation(pos, dir, rr(1.05, 1.2), CARN);
+    else if (t === 'hyd') hydrangea(pos, dir, rr(1.15, 1.3));
+    else alstroemeria(pos, dir, rr(1.05, 1.2), rand() < 0.6 ? ALST : ALST2);
   }
   // flores al pie de la carta, tapándola un poquito (como en la foto)
   rose([-0.3, 0.78, 1.5], [-0.1, 0.8, 1], 1.25, RED);
@@ -478,6 +494,7 @@ export function buildBouquet() {
   }
 
   // los gatitos van al final, sin la sombra del domo
+  keep = 1;
   mochiCats(CATS.pos, CATS.forward, CATS.sc);
   return pack();
 }

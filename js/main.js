@@ -35,9 +35,10 @@ const fragSolid = /* glsl */`
   varying vec3 vColor; varying float vA;
   void main(){
     vec2 c = gl_PointCoord - .5; float d = length(c);
-    if (d > .47) discard;
-    float core = smoothstep(.47, .0, d);
-    gl_FragColor = vec4(vColor * (.78 + .32 * core) * vA, 1.);
+    // "píxel" cuadrado, con un leve bisel como punto de bordado
+    vec2 q = abs(c); float e = max(q.x, q.y);
+    float bevel = 1.08 - .28 * smoothstep(.25, .5, e) + .06 * (c.y < 0. ? 1. : -1.) * step(.3, e);
+    gl_FragColor = vec4(vColor * bevel * vA, 1.);
   }`;
 const fragGlow = /* glsl */`
   uniform float uCross;
@@ -68,7 +69,7 @@ function points(data, opts) {
 }
 
 const bouquet = new THREE.Group();
-bouquet.add(points(buildBouquet(), { base: 0.036, twinkle: 0.08 }));
+bouquet.add(points(buildBouquet(), { base: 0.042, twinkle: 0.08 }));
 bouquet.add(points(buildCellophane(), { base: 0.05, twinkle: 0.35, glow: true, cross: 0 }));
 bouquet.add(points(buildSparkles(380), { base: 0.085, twinkle: 0.9, glow: true, drift: 0.12 }));
 scene.add(bouquet);
@@ -205,10 +206,11 @@ sceneEl.addEventListener('pointerup', (e) => {
 sceneEl.addEventListener('pointercancel', () => { dragging = false; });
 
 // ---------- Carta abierta ----------
-let timers = [];
+let timers = [], openedAt = 0;
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 function openLetter() {
   timers.forEach(clearTimeout); timers = [];
+  openedAt = performance.now();
   modal.className = 'show'; modal.setAttribute('aria-hidden', 'false');
   hint.classList.remove('on');
   later(750, () => modal.classList.add('opened'));
@@ -221,7 +223,10 @@ function closeLetter() {
   modal.setAttribute('aria-hidden', 'true');
   later(520, () => { modal.className = ''; $('letter').scrollTop = 0; });
 }
-modal.addEventListener('click', (e) => { if (!e.target.closest('.letter, .big')) closeLetter(); });
+modal.addEventListener('click', (e) => {
+  if (performance.now() - openedAt < 900) return;   // el mismo toque que abrió la carta no la cierra
+  if (!e.target.closest('.letter, .big')) closeLetter();
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLetter(); });
 
 // ---------- Secuencia de entrada ----------
