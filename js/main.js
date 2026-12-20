@@ -215,13 +215,38 @@ function openLetter() {
   hint.classList.remove('on');
   later(750, () => modal.classList.add('opened'));
   later(1500, () => modal.classList.add('rise'));
-  later(2400, () => modal.classList.add('read'));
+  later(2400, () => { modal.classList.add('read'); startReveal(); });
 }
+// El texto aparece párrafo por párrafo conforme se baja en la carta
+const letterEl = $('letter'), moreEl = letterEl.querySelector('.more');
+const paras = [...letterEl.querySelectorAll('#letter-text p')];
+let revealer = null;
+function startReveal() {
+  revealer = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      e.target.style.transitionDelay = `${i * 0.18}s`;
+      e.target.classList.add('seen');
+      revealer.unobserve(e.target);
+    });
+  }, { root: letterEl, rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
+  paras.forEach((p) => revealer.observe(p));
+  updateMore();
+}
+function stopReveal() {
+  revealer?.disconnect(); revealer = null;
+  paras.forEach((p) => { p.classList.remove('seen'); p.style.transitionDelay = ''; });
+  moreEl.classList.remove('gone');
+}
+function updateMore() {
+  moreEl.classList.toggle('gone', letterEl.scrollTop + letterEl.clientHeight >= letterEl.scrollHeight - 40);
+}
+letterEl.addEventListener('scroll', updateMore, { passive: true });
+
 function closeLetter() {
   timers.forEach(clearTimeout); timers = [];
   modal.classList.remove('show');
   modal.setAttribute('aria-hidden', 'true');
-  later(520, () => { modal.className = ''; $('letter').scrollTop = 0; });
+  later(520, () => { modal.className = ''; $('letter').scrollTop = 0; stopReveal(); });
 }
 modal.addEventListener('click', (e) => {
   if (performance.now() - openedAt < 900) return;   // el mismo toque que abrió la carta no la cierra

@@ -92,13 +92,20 @@ body { font-family: "Cormorant", Georgia, serif; color: #fff; user-select: none;
   transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .6s ease; }
 #modal.read .letter { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; user-select: text; -webkit-user-select: text; }
 #letter-text { font-size: 20px; line-height: 1.55; }
-#letter-text p { margin: 0 0 .9em; }
+#letter-text p { margin: 0 0 .9em; opacity: 0; transform: translateY(16px); filter: blur(4px);
+  transition: opacity 1.1s ease, transform 1.1s cubic-bezier(.2,.8,.2,1), filter 1.1s ease; }
+#letter-text p.seen { opacity: 1; transform: none; filter: none; }
+.more { position: sticky; bottom: -30px; margin: 0 -28px -30px; padding: 34px 0 12px; text-align: center;
+  font: italic 15px "Cormorant", serif; color: #8d1b33; pointer-events: none;
+  background: linear-gradient(rgba(244,230,203,0), #f4e6cb 60%); transition: opacity .6s ease; }
+.more.gone { opacity: 0; }
 #letter-text .greet, #letter-text .sign { font-family: "Great Vibes", cursive; font-size: 34px; line-height: 1.2; color: #8d1b33; }
-#letter-text .sign { text-align: right; margin: 1em 0 0; }
+#letter-text .sign { text-align: right; margin: 1em 0 .4em; }
 .close-hint { position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); margin: 0; text-align: center;
   font: italic 16px "Cormorant", serif; color: rgba(255,220,235,.7); opacity: 0; transition: opacity .6s ease .8s; pointer-events: none; }
 #modal.read .close-hint { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
+  #letter-text p { opacity: 1; transform: none; filter: none; }
   *, *::before, *::after { transition-duration: .01s !important; animation: none !important; }
 }
