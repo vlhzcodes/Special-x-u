@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Happy Birthday Jaki</title>
+<meta name="claude:search" content="Una tarjeta de cumpleaños animada para el teléfono: un ramo de flores 3D hecho de miles de puntos de luz sobre un cielo estrellado. Empieza con un saludo escrito en letra cursiva con estrellas; luego se puede girar el ramo con el dedo y abrir una carta sellada con lacre.">
+<link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="Ramo de flores"></canvas>
+  <div id="glow"></div>
+  <canvas id="intro" aria-hidden="true"></canvas>
+  <h1 class="sr-only">Happy Birthday Jaki</h1>
+
+  <!-- Carta pequeña dentro del ramo -->
+  <button id="mini" class="envelope mini" aria-label="Abrir la carta">
+    <span class="e-left"></span><span class="e-right"></span><span class="e-bottom"></span>
+    <span class="e-top"></span><span class="seal"><i>J</i></span>
+  </button>
+
+  <p id="hint">Toca la carta · desliza para girar el ramo</p>
+
+  <!-- Carta abierta -->
+  <div id="modal" aria-hidden="true">
+    <div class="stage">
+      <div class="envelope big" id="big">
+        <span class="e-back"></span>
+        <div class="paper-peek"></div>
+        <span class="e-left"></span><span class="e-right"></span><span class="e-bottom"></span>
+        <span class="e-top"></span><span class="seal"><i>J</i></span>
+      </div>
+      <article class="letter" id="letter" role="dialog" aria-label="Carta">
+        <!-- ✍️ ESCRIBE AQUÍ EL TEXTO DE LA CARTA -->
+        <div id="letter-text">
+          <p class="greet">Querida Jaki,</p>
+          <p>Aquí irá el mensaje de la carta.</p>
+          <p class="sign">Con cariño</p>
+        </div>
+      </article>
+    </div>
+    <p class="close-hint">Toca fuera de la carta para volver al ramo</p>
+  </div>
+
+  <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
